@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mysterious Forest Quest</title>
+<style>
+    body {
+        margin: 0;
+        height: 100vh;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        font-family: "Georgia", serif;
+        color: #fff;
+        transition: background-image 1.2s ease;
+        text-align: center;
+    }
+
+    .overlay {
+        position: fixed;
+        inset: 0;
+        background: black;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 1s ease;
+        z-index: 5;
+    }
+
+    .quest-num, h2, p {
+        text-shadow: 1px 1px 3px black;
+    }
+
+    .quest-num { font-size: 16px; margin-bottom: 8px; }
+    h2 { font-size: 28px; margin: 12px 0; }
+    p { min-height: 100px; font-size: 18px; line-height: 1.6; }
+
+    button {
+        background: #2ecc71;
+        border: none;
+        padding: 14px 26px;
+        margin: 12px;
+        border-radius: 12px;
+        cursor: pointer;
+        font-size: 20px;
+        font-weight: bold;
+        transition: transform 0.2s, background 0.2s;
+    }
+    button:hover { background: #27ae60; transform: scale(1.05); }
+
+    /* LETTER REVEAL */
+    .letter {
+        font-family: "Times New Roman", serif;
+        font-size: 18px;
+        max-width: 800px;
+        line-height: 1.8;
+        color: #000;
+        text-align: left;
+        background: #fff8dc;
+        padding: 50px 40px;
+        border-radius: 12px;
+        box-shadow: 0 0 25px rgba(0,0,0,0.4);
+        margin: 50px auto;
+        white-space: pre-wrap;
+        letter-spacing: 0.5px;
+        animation: fadeIn 2s ease forwards;
+    }
+
+    @keyframes fadeIn {
+        from {opacity:0; transform: scale(0.8);}
+        to {opacity:1; transform: scale(1);}
+    }
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay"></div>
+
+<div id="game">
+    <div class="quest-num" id="questNum"></div>
+    <h2 id="title"></h2>
+    <p id="story"></p>
+    <div id="choices"></div>
+</div>
+
+<script>
+let quest = 1;
+let typingTimer;
+
+const title = document.getElementById("title");
+const story = document.getElementById("story");
+const choices = document.getElementById("choices");
+const questNum = document.getElementById("questNum");
+const overlay = document.getElementById("overlay");
+
+/* BACKGROUNDS */
+const backgrounds = {
+    1: "images/crossroad.jpg",
+    2: "images/guardian.jpg",
+    3: "images/bridge.jpg",
+    4: "images/puzzle.jpg",
+    5: "images/kitty.jpg",
+    6: "images/fog.jpg",
+    7: "images/courage.jpg",
+    8: "images/memory.jpg",
+    9: "images/light.jpg",
+    10: "images/chest.jpg"
+};
+
+/* CUSTOM BACKGROUND FOR "Do not open" */
+const customBG = "images/custom_bg.jpg"; // <-- set your backend image here
+
+/* TYPING FUNCTION */
+function typeText(text, speed = 32) {
+    clearInterval(typingTimer);
+    story.innerHTML = "";
+    let i = 0;
+    typingTimer = setInterval(() => {
+        if (i < text.length) {
+            story.innerHTML += text[i++];
+        } else {
+            clearInterval(typingTimer);
+        }
+    }, speed);
+}
+
+/* FADE FUNCTION */
+function fadeTo(callback) {
+    overlay.style.opacity = 1;
+    setTimeout(() => {
+        callback();
+        overlay.style.opacity = 0;
+    }, 900);
+}
+
+/* NEXT QUEST */
+function nextQuest() { quest++; fadeTo(loadQuest); }
+function retryQuest() { fadeTo(loadQuest); }
+
+/* LOAD QUEST */
+function loadQuest() {
+    document.body.style.backgroundImage = `url('${backgrounds[quest]}')`;
+    choices.innerHTML = "";
+
+    if(quest < 10) questNum.innerText = `Quest ${quest} / 10`;
+    else questNum.innerText = "";
+
+    if(quest === 1){
+        title.innerText = "🌲 The Crossroads";
+        typeText("You stand at a crossroads. One path feels warm. The other feels cold.");
+        choices.innerHTML = `<button onclick="crossroad('cold')">Cold Path</button>
+                             <button onclick="crossroad('warm')">Warm Path</button>`;
+    }
+    if(quest === 2){
+        title.innerText = "🗿 Riddle Guardian";
+        typeText("I grow when shared, fade when ignored, cannot be bought yet am priceless. What am I?");
+        choices.innerHTML = `<button onclick="checkRiddleChoice('Friendship')">Friendship</button>
+                             <button onclick="checkRiddleChoice('Courage')">Courage</button>
+                             <button onclick="checkRiddleChoice('Wealth')">Wealth</button>
+                             <button onclick="checkRiddleChoice('True Love')">True Love</button>`;
+    }
+    if(quest === 3){
+        title.innerText = "🌉 The Old Bridge";
+        typeText("A fragile bridge sways above endless darkness.");
+        choices.innerHTML = `<button onclick="bridge('rush')">Rush</button>
+                             <button onclick="bridge('slow')">Move Slowly</button>`;
+    }
+    if(quest === 4){
+        title.innerText = "🧩 Stone Puzzle";
+        typeText("Three stones glow: Red, Blue, Green.");
+        choices.innerHTML = `<button onclick="stones('red')">Red</button>
+                             <button onclick="stones('blue')">Blue</button>
+                             <button onclick="stones('green')">Green</button>`;
+    }
+    if(quest === 5){
+        title.innerText = "🐱 Forest Kitty";
+        typeText("A small kitty blocks your path, watching silently.");
+        choices.innerHTML = `<button onclick="kitty('pet')">Pet the kitty</button>
+                             <button onclick="kitty('ignore')">Ignore it</button>`;
+    }
+    if(quest === 6){
+        title.innerText = "🌫️ Fog Trial";
+        typeText("The fog thickens. You cannot see ahead.");
+        choices.innerHTML = `<button onclick="fog('trust')">Trust yourself</button>
+                             <button onclick="fog('hesitate')">Hesitate</button>`;
+    }
+    if(quest === 7){
+        title.innerText = "🔥 Trial of Courage";
+        typeText("Fear whispers into your heart.");
+        choices.innerHTML = `<button onclick="courage('stand')">Stand Firm</button>
+                             <button onclick="courage('run')">Run Away</button>`;
+    }
+    if(quest === 8){
+        title.innerText = "💫 Trial of Memory";
+        typeText("You feel tired. Why did you begin?");
+        choices.innerHTML = `<button onclick="memory('remember')">Remember</button>
+                             <button onclick="memory('forget')">Forget</button>`;
+    }
+    if(quest === 9){
+        title.innerText = "🌙 Final Path";
+        typeText("A golden light shines ahead.");
+        choices.innerHTML = `<button onclick="finalPath('follow')">Follow</button>
+                             <button onclick="finalPath('turn')">Turn Back</button>`;
+    }
+    if(quest === 10){
+        title.innerText = "📦 The Chest";
+        typeText("A sealed letter rests inside the chest.");
+        choices.innerHTML = `<button onclick="openLetter()">Open the letter</button>
+                             <button onclick="showEntity()">Do not open</button>`;
+    }
+}
+
+/* DILEMMAS */
+function crossroad(c){ c==='warm'? setTimeout(nextQuest,1500): showRetry(); }
+function checkRiddleChoice(choice){ choice==='True Love'? setTimeout(nextQuest,1500): showRetry(); }
+function bridge(c){ c==='slow'? setTimeout(nextQuest,1500): showRetry(); }
+function stones(c){ c==='blue'? setTimeout(nextQuest,1500): showRetry(); }
+function kitty(c){ c==='pet'? setTimeout(nextQuest,1500): showRetry(); }
+function fog(c){ c==='trust'? setTimeout(nextQuest,1500): showRetry(); }
+function courage(c){ c==='stand'? setTimeout(nextQuest,1500): showRetry(); }
+function memory(c){ c==='remember'? setTimeout(nextQuest,1500): showRetry(); }
+function finalPath(c){ c==='follow'? setTimeout(nextQuest,1500): showRetry(); }
+
+function showRetry(){ choices.innerHTML = `<button onclick="retryQuest()">🔄 Try Again</button>`; }
+
+/* ENTITY GAME OVER WITH CUSTOM BACKGROUND */
+function showEntity(){
+    questNum.innerText = "";
+    title.innerText = "";
+    story.innerHTML = "A shadowy entity appears... You chose not to open the letter. Game Over.";
+
+    // Apply your backend-customizable background
+    document.body.style.backgroundImage = `url('${customBG}')`;
+    document.body.style.backgroundSize = "cover";
+    document.body.style.backgroundPosition = "center";
+
+    choices.innerHTML = `<button onclick="location.reload()">Restart</button>`;
+}
+
+/* LETTER TEXT FOR HANI */
+const letterText = `Dear Hani,
+
+I don’t even know where to start… being with you feels like coming home. You make every day brighter, every laugh louder, and every moment feel like it matters.
+
+This little chest is just a tiny way of showing you how much you mean to me. You’ve made it here, and I hope you can feel how special you are to me.
+
+You’re my favorite person in the world. You make me want to be better, laugh harder, and love deeper than I ever thought I could. I’m so grateful for you, and for every little thing we share.
+
+So here it is… my heart, my love, all wrapped up in this letter for you. You deserve to feel loved, cherished, and happy every single day, because you make my world feel like magic just by being in it.
+
+Happy Valentine’s Day, Hani. I love you more than words can say.
+
+Always yours,
+lovey`;
+
+/* LETTER ANIMATION */
+function openLetter() {
+    questNum.innerText = "";
+    title.innerText = "";
+    story.innerHTML = "";
+    choices.innerHTML = "";
+
+    const letterDiv = document.createElement("div");
+    letterDiv.className = "letter";
+    document.body.appendChild(letterDiv);
+
+    let i = 0;
+    const timer = setInterval(() => {
+        if(i < letterText.length){
+            if(letterText[i]==='\n'){ 
+                letterDiv.innerHTML += '<br>'; 
+            } else { 
+                letterDiv.innerHTML += letterText[i]; 
+            }
+            i++;
+        } else { 
+            clearInterval(timer); 
+        }
+    }, 120);
+}
+
+/* INITIAL LOAD */
+loadQuest();
+</script>
+</body>
+</html>

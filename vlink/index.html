@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy Valentine’s 💘</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+    body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #ff758c, #ff7eb3);
+        font-family: 'Segoe UI', sans-serif;
+        color: white;
+        text-align: center;
+    }
+
+    .card {
+        background: rgba(255,255,255,0.15);
+        padding: 30px;
+        border-radius: 20px;
+        max-width: 400px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        backdrop-filter: blur(10px);
+    }
+
+    h1 {
+        font-size: 2em;
+        margin-bottom: 10px;
+    }
+
+    p {
+        font-size: 1.1em;
+        margin-bottom: 20px;
+    }
+
+    button {
+        background: #fff;
+        color: #ff4f81;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 30px;
+        font-size: 1em;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+    }
+
+    button:hover {
+        transform: scale(1.1);
+    }
+
+    .hidden {
+        display: none;
+        margin-top: 20px;
+        animation: fadeIn 1s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="card">
+    <h1>Hi my love 💕</h1>
+    <p>I made this just for you.</p>
+
+    <button onclick="showMessage()">Click me 🥺</button>
+
+    <div id="message" class="hidden">
+        <p>
+            Every day with you feels like my favorite love song.<br>
+            Thank you for being my Valentine — today and always 💖
+        </p>
+        <p>🌹 I love you 🌹</p>
+    </div>
+</div>
+
+<script>
+    function showMessage() {
+        document.getElementById("message").classList.remove("hidden");
+    }
+</script>
+
+</body>
+</html>
